@@ -1,44 +1,95 @@
-Tech Stack
-Frontend uses React (Vite), TypeScript, Tailwind CSS, Zustand, Shadcn UI and Lucide icons
-Backend is Node js with Express and TypeScript also using Zod for validation and BullMQ for queues
-Database side MongoDB with Mongoose for storing data and Redis for a locking system
-Tools like Nodemon, ts-node and concurrently are also used
+# Seat Booking Application
 
-Key Features and how it works
-There is a interactive seat grid which shows seats in 2D form user can select multiple seats easily it also shows which seats are booked available or currently being selected
+this is a base level seat booking project built on MERN stack with redis locking and queue system its more focused on backend logic and handling concurrency not much on UI side
 
-Redis locking system is used so when user clicks book now those seats get locked for like 5 mins so no other user can take same seats at same time this helps in handling concurrency
+---
 
-Async job processing is done using BullMQ so instead of making user wait for long operations like payment or db update everything goes into queue and worker handles it separately makes system more scalable
+## Tech Stack
 
-Frontend keeps polling backend every few seconds to check booking status like processing confirmed or failed so user gets quick feedback
+Frontend
+React (Vite), TypeScript, Tailwind CSS, Zustand, Shadcn UI, Lucide icons
 
-Error handling is also added using handleError service so api errors or validation issues are shown properly not breaking app
+Backend
+Node js, Express, TypeScript, Zod for validation, BullMQ for queue handling
 
-Application Flow
-User first selects movie or show then picks seats from grid
-Then locking happens frontend calls lock(showId) and seats get temporarily stored in Redis
-After that user confirms booking which creates pending booking in MongoDB and pushes job into BullMQ
-Worker picks job checks Redis lock then simulates processing like payment and updates final status
-Frontend keeps polling every 3 sec and once status updates it shows success or failure and clears selection
+Database / Cache
+MongoDB (Mongoose) for storing bookings and data
+Redis used for locking seats system
 
-How to Start
-You need to run 3 processes and also make sure MongoDB and Redis are running
+Tools
+Nodemon, ts-node, concurrently
 
-Backend API server
-Start redis image on docker 
+---
+
+## Features
+
+* interactive seat grid where seats are shown in 2D and user can pick multiple seats
+* shows states like booked, available and selecting
+* redis locking system so when user clicks book now seats get locked for around 5 min so no clash happens between users
+* async processing using BullMQ so heavy tasks like payment or db updates are handled by worker not blocking main request
+* frontend polling every few seconds to check status like processing confirmed or failed
+* basic error handling added so api errors dont crash everything
+
+---
+
+## How it works (flow kinda)
+
+1. user selects a show or movie
+2. then selects seats from grid
+3. frontend calls lock(showId) and seats get locked in redis
+4. user clicks confirm booking
+5. pending booking gets created in mongodb and job goes into queue
+6. worker picks job checks lock and process it (like payment simulation)
+7. updates final booking status
+8. frontend keeps polling and shows result then clears selection
+
+---
+
+## How to run
+
+make sure mongodb and redis is running before starting
+
+### Backend API
+
+start redis using docker or locally
+
 cd server
 npm start
 
-Worker processor
+### Worker
+
 cd server
 npm run start:worker
 
-Frontend client
+### Frontend
+
 cd client
 npm run dev
 
-Now app is ready and working properly with seat booking and locking system everything running fine
+---
 
+## Current state
 
-this is an base project ui is not upto mark and flow also need payment gateway 
+this is just a base project
+ui is not that good and can be improved a lot
+payment gateway is not added yet only dummy processing is there
+flow can also be optimized more
+
+---
+
+## Future improvements
+
+* better UI and UX
+* add real payment gateway integration
+* websocket instead of polling maybe
+* better error handling and retry logic
+* seat layout customization
+
+---
+
+## Note
+
+project is mainly to show locking system and async job handling using redis and bullmq not a full production ready app yet
+
+still lot of things can be improved
+but core booking and locking flow is working fine
